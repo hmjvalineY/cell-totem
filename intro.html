@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>細胞圖騰・課堂開場</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    html, body { height: 100%; overflow: hidden; }
+    body { background: var(--bg); }
+    .slide { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 3vh 5vw 11vh; gap: 2.2vh; text-align: center; }
+    .slide.on { display: flex; }
+    h1 { font-size: 8vh; letter-spacing: 0.2em; margin: 0; }
+    h2 { font-size: 5.4vh; color: var(--brand); margin: 0; letter-spacing: 0.08em; }
+    p, li { font-size: 3vh; margin: 0; line-height: 1.6; }
+    .lead { font-size: 3.4vh; color: var(--muted); }
+    .row { display: flex; gap: 3vw; align-items: flex-start; justify-content: center; }
+    .item { display: flex; flex-direction: column; align-items: center; gap: 1.2vh; flex: 0 1 28vw; min-width: 0; }
+    .item svg, .pic svg { width: 100%; height: auto; display: block; }
+    .item .pic { width: min(100%, 40vh); position: relative; }
+    #s2 .pic { width: min(100%, 34vh); }
+    #s3 .pic { width: min(100%, 28vh); }
+    .item b { font-size: 3.2vh; color: var(--brand); }
+    .item small { font-size: 2.3vh; color: var(--muted); line-height: 1.5; }
+    .axes { position: absolute; inset: 0; pointer-events: none; }
+    .demo input { font-size: 3.4vh; text-align: center; width: min(24vw, 36vh); padding: 1vh 1vw; }
+    code.hash { font-size: 2.2vh; color: var(--muted); letter-spacing: 0.05em; }
+    .eq { font-size: 4vh; font-weight: 700; color: var(--text); }
+    .eq span { display: inline-block; padding: 0.6vh 1.4vw; border-radius: 1.2vh; background: #e5efe9; color: var(--brand); margin: 0 0.4vw; }
+    ol { text-align: left; padding-left: 1.4em; margin: 0; }
+    .nav { position: fixed; bottom: 2.5vh; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 2vw; z-index: 5; }
+    .nav button { font-size: 2.2vh; padding: 0.8vh 1.6vw; }
+    .nav span { color: var(--muted); font-size: 2.2vh; min-width: 5em; }
+    .box { background: var(--panel); border: 1px solid var(--line); border-radius: 2vh; padding: 2.5vh 3vw; text-align: left; }
+  </style>
+</head>
+<body>
+  <section class="slide">
+    <h1>細胞圖騰</h1>
+    <p class="lead">用你的名字，長出一個獨一無二的微觀生物</p>
+    <div class="row" id="s1"></div>
+  </section>
+
+  <section class="slide">
+    <h2>三種真實存在的微觀生物</h2>
+    <div class="row" id="s2"></div>
+  </section>
+
+  <section class="slide">
+    <h2>什麼是「生成藝術」？</h2>
+    <p class="eq"><span>你的資料</span> → <span>雜湊（打散成一串數字）</span> → <span>繪圖規則</span> → <span>圖</span></p>
+    <p class="lead">電腦不是亂畫：同樣的資料，永遠長出同一張圖。<br>但只要改一個字，那串數字就完全不同，整張圖也跟著變。</p>
+    <div class="row demo" id="s3">
+      <div class="item">
+        <input id="nameA" value="王小明" maxlength="10" autocomplete="off">
+        <div class="pic" id="picA"></div>
+        <b id="cardA"></b>
+        <code class="hash" id="hashA"></code>
+      </div>
+      <div class="item">
+        <input id="nameB" value="王小名" maxlength="10" autocomplete="off">
+        <div class="pic" id="picB"></div>
+        <b id="cardB"></b>
+        <code class="hash" id="hashB"></code>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2>找找看：對稱軸在哪裡？</h2>
+    <p class="lead">每張圖都有「n 輻旋轉對稱」：轉 360°÷n 會跟原來重合。<br>同時還有 n 條鏡像對稱軸（虛線）。生物學上叫「輻射對稱」。</p>
+    <div class="row" id="s4"></div>
+  </section>
+
+  <section class="slide">
+    <h2>你的資料去哪裡了？</h2>
+    <div class="box">
+      <ul>
+        <li>姓名、生日、座號<strong>只在你自己的手機上計算</strong>，不會上傳，也不會儲存。</li>
+        <li>QR code 裡有一個<strong>班級密語</strong>：外人就算知道你的名字和座號，也試不出你的生日。</li>
+        <li>下載的圖檔裡沒有你的生日；勾選「加印姓名」才會印上名字。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2>開始長出你的細胞</h2>
+    <div class="box">
+      <ol>
+        <li>用手機相機掃老師的 QR code</li>
+        <li>輸入姓名、生日、座號，按「長出來」</li>
+        <li>按「下載 PNG」或「存到手機」</li>
+        <li>上傳到班上的 Padlet：標題寫「座號＋物種名」，內文回答：
+          <ol type="a">
+            <li>喜歡自己的圖嗎？（1～5 分）</li>
+            <li>有沒有覺得跟誰的圖太像？</li>
+            <li>想把它做成什麼？（貼紙、徽章、其他）</li>
+          </ol>
+        </li>
+      </ol>
+    </div>
+    <p><a href="teacher.html" class="lead">→ 打開教師頁產生 QR code</a></p>
+  </section>
+
+  <nav class="nav">
+    <button id="prev">← 上一頁</button>
+    <span id="page"></span>
+    <button id="next">下一頁 →</button>
+  </nav>
+
+  <script type="module">
+    import { renderFromSeedInput } from './src/render.js';
+    import { ALGO_VERSION } from './src/seed.js';
+    import { escapeXml } from './src/svg.js';
+
+    // 示範用的假資料（不是真實學生），用獨立的班級代碼
+    const demo = (name, bd = '20080512', seat = '07') =>
+      renderFromSeedInput([ALGO_VERSION, 'DEMO', 'INTRO', name, bd, seat].join('|'));
+    const find = (pred) => {
+      for (let i = 0; i < 3000; i++) {
+        const r = demo(`範例${i}`);
+        if (pred(r)) return r;
+      }
+    };
+
+    // 第 1 頁：三類各一張
+    const fams = ['diatom', 'radiolarian', 'pollen'];
+    const samples = fams.map((f, k) => find((r) => r.traits.family === f && r.traits.symmetry === [8, 7, 5][k]));
+    document.getElementById('s1').innerHTML = samples
+      .map((r) => `<div class="item"><div class="pic">${r.svg}</div></div>`).join('');
+
+    // 第 2 頁：生物小知識
+    const facts = {
+      diatom: ['矽藻', '有玻璃般矽質外殼的單細胞藻類。地球上大約五分之一的氧氣由矽藻的光合作用產生。'],
+      radiolarian: ['放射蟲', '海洋中的單細胞原生生物，有精緻的矽質骨骼和放射狀的棘刺。死後骨骼沉到海底，形成放射蟲軟泥。'],
+      pollen: ['花粉', '外壁非常耐久，可以在地層中保存數百萬年。每種植物的花粉形狀不同，可以用來推測古代的植被。'],
+    };
+    document.getElementById('s2').innerHTML = samples
+      .map((r) => {
+        const [zh, txt] = facts[r.traits.family];
+        return `<div class="item"><div class="pic">${r.svg}</div><b>${zh}</b><small>${txt}</small></div>`;
+      }).join('');
+
+    // 第 3 頁：只差一個字
+    const live = (inp, pic, card, hash) => {
+      const update = () => {
+        const name = inp.value.normalize('NFKC').replace(/\s+/gu, '') || '　';
+        const r = demo(name);
+        pic.innerHTML = r.svg;
+        card.textContent = r.card.zhName;
+        hash.textContent = r.hashHex.slice(0, 16) + '…';
+      };
+      inp.addEventListener('input', update);
+      update();
+    };
+    const $ = (id) => document.getElementById(id);
+    live($('nameA'), $('picA'), $('cardA'), $('hashA'));
+    live($('nameB'), $('picB'), $('cardB'), $('hashB'));
+
+    // 第 4 頁：畫出鏡像對稱軸（外形的一個頂點／瓣朝正上方，軸在 j·180°/n）
+    const axesSvg = (n) => {
+      const lines = [];
+      for (let j = 0; j < n; j++) {
+        const a = (j * Math.PI) / n;
+        const dx = 490 * Math.sin(a), dy = 490 * Math.cos(a);
+        lines.push(`<line x1="${500 - dx}" y1="${500 - dy}" x2="${500 + dx}" y2="${500 + dy}"/>`);
+      }
+      return `<svg class="axes" viewBox="0 0 1000 1000"><g stroke="#e4572e" stroke-width="7" stroke-dasharray="22 14">${lines.join('')}</g></svg>`;
+    };
+    const symSamples = [[3, 'pollen'], [5, 'diatom'], [8, 'radiolarian']]
+      .map(([n, f]) => find((r) => r.traits.symmetry === n && r.traits.family === f));
+    document.getElementById('s4').innerHTML = symSamples
+      .map((r) => `<div class="item"><div class="pic">${r.svg}${axesSvg(r.traits.symmetry)}</div>` +
+        `<b>${escapeXml(r.card.zhName)}</b><small>${r.traits.symmetry} 輻對稱・${r.traits.symmetry} 條對稱軸</small></div>`)
+      .join('');
+
+    // 換頁：方向鍵、空白鍵、按鈕
+    const slides = [...document.querySelectorAll('.slide')];
+    let cur = 0;
+    const show = (i) => {
+      cur = Math.max(0, Math.min(slides.length - 1, i));
+      slides.forEach((s, k) => s.classList.toggle('on', k === cur));
+      $('page').textContent = `${cur + 1} / ${slides.length}`;
+      history.replaceState(null, '', `#${cur + 1}`);
+    };
+    $('prev').onclick = () => show(cur - 1);
+    $('next').onclick = () => show(cur + 1);
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+      if (['ArrowLeft', 'PageUp'].includes(e.key)) show(cur - 1);
+    });
+    show((Number(location.hash.slice(1)) || 1) - 1);
+  </script>
+</body>
+</html>

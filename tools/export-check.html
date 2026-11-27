@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><body><pre id="o">running</pre><img id="img"><script type="module">
+import { renderTotem } from '../src/render.js';
+const out = [];
+for (const label of [false, true]) {
+  const r = renderTotem({ classCode: '301', secret: 'AB12', name: '王小明', birthday: '2008-05-12', seat: '7' }, { label });
+  const url = URL.createObjectURL(new Blob([r.svg], { type: 'image/svg+xml' }));
+  const img = new Image();
+  await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+  const [, w, h] = r.svg.match(/viewBox="0 0 (\d+) (\d+)"/).map(Number);
+  const c = document.createElement('canvas'); c.width = 2048; c.height = Math.round(2048 * h / w);
+  const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, c.width, c.height);
+  const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
+  const corner = ctx.getImageData(5, 5, 1, 1).data[3];
+  const mid = ctx.getImageData(1024, 1024, 1, 1).data[3];
+  out.push(`label=${label} png=${c.width}x${c.height} bytes=${blob.size} cornerAlpha=${corner} centerAlpha=${mid}`);
+  if (label) document.getElementById('img').src = c.toDataURL();
+}
+document.getElementById('o').textContent = 'EXPORT ' + out.join(' | ');
+</script>

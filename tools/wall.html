@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <title>全班預覽牆（開發用）</title>
+  <style>
+    body { margin: 16px; background: #fff; font-family: "Microsoft JhengHei", sans-serif; color: #333; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    p { margin: 0 0 12px; color: #777; font-size: 13px; }
+    .grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; }
+    figure { margin: 0; text-align: center; font-size: 12px; }
+    figure svg { width: 100%; height: auto; display: block; }
+    .tiny { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 20px; }
+    .tiny svg { width: 76px; height: 76px; } /* 約 2 cm（96 dpi） */
+  </style>
+</head>
+<body>
+  <h1>全班預覽牆</h1>
+  <p id="info"></p>
+  <div class="grid" id="grid"></div>
+  <p style="margin-top:20px">下排：縮到約 2 cm 的大小</p>
+  <div class="tiny" id="tiny"></div>
+  <script type="module">
+    import { renderFromSeedInput } from '../src/render.js';
+    import { ALGO_VERSION } from '../src/seed.js';
+    // 假資料：網址可帶 ?n=40&c=301&k=TEST
+    const q = new URLSearchParams(location.search);
+    const N = Number(q.get('n')) || 40;
+    const c = q.get('c') || '301';
+    const k = q.get('k') || 'TEST';
+    const SUR = '陳林黃張李王吳劉蔡楊許鄭謝郭洪曾邱廖賴周';
+    const GIV = ['子涵', '宇軒', '品妍', '承恩', '詠晴', '柏宇', '語彤', '冠廷', '芷若', '浩然', '欣妤', '彥廷'];
+    let html = '', tiny = '';
+    const seen = new Map();
+    // ?only=radiolarian 只顯示某一類（檢查畫風用，會往後多找幾位假學生）
+    const only = q.get('only');
+    for (let i = 1, shown = 0; shown < N && i < 2000; i++) {
+      const name = SUR[(i * 7) % SUR.length] + GIV[(i * 5) % GIV.length];
+      const bd = `2008${String(1 + (i * 5) % 12).padStart(2, '0')}${String(1 + (i * 11) % 28).padStart(2, '0')}`;
+      const seat = String(((i - 1) % 99) + 1).padStart(2, '0');
+      const r = renderFromSeedInput([ALGO_VERSION, c, k, name, bd, seat].join('|'));
+      if (only && r.traits.family !== only) continue;
+      shown++;
+      const sig = `${r.traits.family}-${r.traits.symmetry}-${r.traits.paletteIndex}-${r.features.shape}`;
+      seen.set(sig, (seen.get(sig) || 0) + 1);
+      html += `<figure>${r.svg}<figcaption>${seat} ${name}<br>${r.card.zhName}・${r.card.lines.at(-1)[1]}</figcaption></figure>`;
+      tiny += r.svg;
+    }
+    document.getElementById('grid').innerHTML = html;
+    document.getElementById('tiny').innerHTML = tiny;
+    const dup = [...seen.values()].filter((v) => v > 1).length;
+    document.getElementById('info').textContent =
+      `${N} 位假學生，班級 ${c}。「類別＋對稱數＋配色＋外形」完全相同的組合：${dup} 組（細部紋路仍不同）。`;
+  </script>
+</body>
+</html>

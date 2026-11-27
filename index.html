@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>細胞圖騰</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>細胞圖騰</h1>
+      <p class="sub">用你的名字，長出一個獨一無二的微觀生物</p>
+    </header>
+
+    <section id="form-view">
+      <p id="class-info" class="pill"></p>
+      <details id="class-manual">
+        <summary>手動輸入班級代碼</summary>
+        <label>班級代碼<input id="class-code" autocomplete="off" maxlength="20"></label>
+        <label>班級密語<input id="class-secret" autocomplete="off" maxlength="20"></label>
+      </details>
+
+      <form id="form" novalidate>
+        <label>姓名<input id="name" autocomplete="off" maxlength="20" required></label>
+        <label>生日<input id="birthday" type="date" min="1990-01-01" max="2020-12-31" required></label>
+        <label>座號<input id="seat" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" required></label>
+        <p id="errors" class="errors" role="alert"></p>
+        <button type="submit" class="primary">長出來</button>
+      </form>
+      <p class="privacy">你的資料只在這支手機上計算，不會上傳，也不會儲存。<br>同樣的資料，永遠會長出同一張圖。</p>
+    </section>
+
+    <section id="result-view" hidden>
+      <div id="art" class="art" title="點一下可以略過動畫"></div>
+      <div id="card" class="card"></div>
+      <label class="check"><input type="checkbox" id="label-toggle"> 圖下加印姓名</label>
+      <div class="actions">
+        <button id="share" class="primary" hidden>存到手機</button>
+        <button id="dl-png" class="primary">下載 PNG（貼紙用）</button>
+        <button id="dl-svg">下載 SVG（印刷用）</button>
+        <button id="again" class="ghost">重新輸入</button>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

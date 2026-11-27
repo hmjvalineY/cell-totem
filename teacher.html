@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>細胞圖騰・教師頁</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    main { max-width: 720px; }
+    .row { display: flex; gap: 8px; align-items: end; }
+    .row label { flex: 1; }
+    .note { color: var(--muted); font-size: 0.92rem; margin: 0; }
+    .warnbox { background: #fff6dd; border: 1px solid #ecd48a; border-radius: 12px; padding: 10px 14px; font-size: 0.95rem; }
+    #out { margin-top: 24px; text-align: center; }
+    #qr svg { width: min(100%, 420px); height: auto; background: #fff; }
+    #url { word-break: break-all; font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; color: var(--muted); }
+    #projector { position: fixed; inset: 0; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; z-index: 10; cursor: pointer; }
+    #projector[hidden] { display: none; }
+    #projector h2 { margin: 0; font-size: 6vh; color: var(--brand); letter-spacing: 0.1em; }
+    #projector .big svg { height: 72vh; width: auto; }
+    #projector p { margin: 0; font-size: 2.6vh; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>教師頁</h1>
+      <p class="sub">設定班級，產生給學生掃描的 QR code</p>
+    </header>
+
+    <form id="form" novalidate>
+      <label>班級代碼<input id="code" placeholder="例如 301" maxlength="20" autocomplete="off"></label>
+      <div class="row">
+        <label>班級密語<input id="secret" maxlength="20" autocomplete="off"></label>
+        <button type="button" id="gen-secret">重新產生</button>
+      </div>
+      <p class="note">密語讓外人無法用「姓名＋座號」去試出學生的生日。只放在 QR code 裡，不要公開張貼。</p>
+      <div class="warnbox">⚠ 請把<strong>班級代碼和密語抄下來</strong>。之後要重印、或批次產生全班的圖，必須用一模一樣的代碼和密語，不然圖會不一樣。</div>
+      <label>學生頁網址<input id="base" autocomplete="off"></label>
+      <p class="note">學生的手機要連得到這個網址。如果用自己的筆電當伺服器，請填區網 IP（啟動伺服器時畫面上會列出）。</p>
+      <p id="errors" class="errors" role="alert"></p>
+      <button type="submit" class="primary">產生 QR code</button>
+    </form>
+
+    <section id="out" hidden>
+      <div id="qr"></div>
+      <p id="url"></p>
+      <div class="actions">
+        <button id="show" class="primary">全螢幕投影</button>
+        <button id="copy">複製網址</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="projector" hidden title="點一下關閉">
+    <h2 id="p-title"></h2>
+    <div class="big" id="p-qr"></div>
+    <p>用手機相機掃描，輸入姓名、生日、座號</p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <script type="module">
+    import { normalizeCode } from './src/seed.js';
+    const $ = (id) => document.getElementById(id);
+    const KEY = 'cell-totem-teacher'; // 只存班級代碼和密語（不是學生個資），方便下次開啟
+
+    function randomSecret() {
+      const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 去掉容易看錯的 0 O 1 I
+      const buf = new Uint8Array(6);
+      crypto.getRandomValues(buf);
+      return Array.from(buf, (b) => abc[b % abc.length]).join('');
+    }
+
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { /* 無痕模式等 */ }
+    $('code').value = saved.code || '';
+    $('secret').value = saved.secret || randomSecret();
+    $('base').value = new URL('index.html', location.href).href;
+    $('gen-secret').addEventListener('click', () => { $('secret').value = randomSecret(); });
+
+    function qrSvg(text, cell) {
+      if (typeof qrcode !== 'function') return null;
+      const qr = qrcode(0, 'M');
+      qr.addData(text);
+      qr.make();
+      return qr.createSvgTag({ cellSize: cell, margin: 4, scalable: true });
+    }
+
+    let url = '';
+    $('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const code = normalizeCode($('code').value);
+      const secret = normalizeCode($('secret').value);
+      if (!code) { $('errors').textContent = '請輸入班級代碼'; return; }
+      if (code.includes('|') || secret.includes('|')) { $('errors').textContent = '不能有「|」符號'; return; }
+      $('errors').textContent = '';
+      try { localStorage.setItem(KEY, JSON.stringify({ code, secret })); } catch { /* 略過 */ }
+      url = `${$('base').value.split('#')[0]}#c=${encodeURIComponent(code)}&k=${encodeURIComponent(secret)}`;
+      const svg = qrSvg(url, 8);
+      $('qr').innerHTML = svg || '<p class="errors">QR code 元件載入失敗（需要網路）。請直接把下面的網址傳給學生。</p>';
+      $('p-qr').innerHTML = svg || '';
+      $('p-title').textContent = `${code} 細胞圖騰`;
+      $('url').textContent = url;
+      $('out').hidden = false;
+    });
+
+    $('show').addEventListener('click', () => {
+      $('projector').hidden = false;
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    });
+    $('projector').addEventListener('click', () => {
+      $('projector').hidden = true;
+      if (document.fullscreenElement) document.exitFullscreen();
+    });
+    $('copy').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(url); $('copy').textContent = '已複製'; }
+      catch { prompt('複製這個網址：', url); }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "cell-totem",
+  "version": "0.1.0",
+  "private": true,
+  "description": "每人一張細胞圖騰：用姓名、生日、座號長出獨一無二的微觀生物圖案",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "golden:update": "node tests/update-golden.js",
+    "serve": "node tools/serve.js"
+  }
+}
